@@ -23,11 +23,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK Platform 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDKMANAGER=$(command -v sdkmanager || find "$ANDROID_SDK_ROOT/cmdline-tools" -path "*/bin/sdkmanager" -print -quit)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK sdkmanager was not found" >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
